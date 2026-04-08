@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSC – Sliding Framework System | Candidate Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#00318A;--navydark:#00205c;--navylight:#1a4faa;
+  --saffron:#FF6700;--saffronl:#fff0e6;
+  --green:#138808;--greenl:#e8f8e8;
+  --red:#c0392b;--redl:#fff5f5;
+  --gold:#d4a017;--gray:#f4f6fb;--lightblue:#e8eef8;
+  --border:#cdd5e8;--text:#1a1f36;--muted:#5a6480;--white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans',sans-serif;background:var(--gray);color:var(--text);min-height:100vh;font-size:14px}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* GOV BARS */
+.gov-topbar{background:var(--navydark);color:rgba(255,255,255,.82);font-size:11px;padding:5px 20px;display:flex;justify-content:space-between;align-items:center}
+.gov-topbar a{color:rgba(255,255,255,.65);text-decoration:none;margin:0 5px}
+.gov-topbar a:hover{color:#fff}
+.tricolor{height:4px;background:linear-gradient(to right,#FF6700 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+.navbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 22px}
+.emblem-circle{width:58px;height:58px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;border:2px solid var(--gold)}
+.navbar-title{flex:1}
+.navbar-title h1{font-size:15px;font-weight:700;font-family:'Noto Serif',serif;letter-spacing:.3px}
+.navbar-title p{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px}
+.navbar-right{font-size:11px;color:rgba(255,255,255,.7);text-align:right}
+.navbar-right .hl{background:rgba(255,255,255,.12);padding:3px 9px;border-radius:4px;margin-bottom:3px;display:inline-block}
+.navmenu{background:var(--navydark);border-bottom:2px solid var(--saffron);display:flex;align-items:center;padding:0 16px;overflow-x:auto;flex-wrap:nowrap}
+.navmenu a{color:rgba(255,255,255,.78);font-size:12px;font-weight:500;padding:9px 13px;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer;transition:all .15s}
+.navmenu a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.navmenu a.active{color:#fff;border-bottom-color:var(--saffron);font-weight:700}
+.nav-user{margin-left:auto;color:rgba(255,255,255,.6);font-size:12px;padding:9px 13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-user strong{color:#fff}
+
+/* FOOTER */
+footer{background:var(--navydark);color:rgba(255,255,255,.72);padding:14px 24px;margin-top:auto;border-top:3px solid var(--saffron)}
+.footer-inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+footer a{color:rgba(255,255,255,.6);text-decoration:none;margin:0 6px}
+footer a:hover{color:#fff}
+.footer-btm{text-align:center;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);font-size:10.5px;color:rgba(255,255,255,.4)}
+
+/* LOGIN */
+#screen-login{background:linear-gradient(160deg,var(--navydark) 0%,var(--navy) 50%,#1a4faa 100%);align-items:center;justify-content:center;padding:24px 16px}
+.login-wrap{width:450px;max-width:100%}
+.login-hd{background:var(--navydark);border:1px solid rgba(255,255,255,.15);border-radius:12px 12px 0 0;padding:26px 30px;text-align:center}
+.login-hd .big-emblem{width:66px;height:66px;background:#fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:34px;border:3px solid var(--gold);margin-bottom:10px}
+.login-hd h2{color:#fff;font-family:'Noto Serif',serif;font-size:16px;line-height:1.4}
+.login-hd p{color:rgba(255,255,255,.6);font-size:11px;margin-top:5px}
+.login-tag{display:inline-block;background:var(--saffron);color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;margin-top:8px;letter-spacing:.5px}
+.login-bd{background:#fff;border-radius:0 0 12px 12px;padding:26px 30px;border:1px solid rgba(0,0,0,.09);border-top:none}
+.login-bd h3{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:18px;padding-bottom:14px;border-bottom:1px dashed var(--border)}
+.login-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:11px}
+.login-note span{color:var(--saffron);font-weight:700}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px}
+.fg label .req{color:var(--red);margin-left:2px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:13.5px;font-family:inherit;color:var(--text);background:#fff;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--navy)}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:540px){.fr{grid-template-columns:1fr}}
+
+/* BUTTONS */
+.btn-p{background:var(--navy);color:#fff;border:none;padding:10px 20px;border-radius:6px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .2s,transform .1s;display:inline-flex;align-items:center;gap:6px}
+.btn-p:hover{background:var(--navylight)}.btn-p:active{transform:scale(.98)}.btn-p.full{width:100%;justify-content:center}
+.btn-s{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-s:hover{background:var(--lightblue)}
+.err-msg{background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;font-size:12.5px;padding:10px 13px;border-radius:6px;margin-bottom:13px;display:none}
+
+/* LAYOUT */
+.mc{flex:1;padding:18px 26px;max-width:1060px;margin:0 auto;width:100%}
+@media(max-width:720px){.mc{padding:14px}}
+.bc{font-size:11.5px;color:var(--muted);margin-bottom:12px;display:flex;align-items:center;gap:3px}
+.bc span.hi{color:var(--navy);font-weight:600}
+.ph{font-family:'Noto Serif',serif;font-size:19px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.ps{font-size:12.5px;color:var(--muted);margin-bottom:18px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.ch{background:var(--navy);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ch h4{font-size:13.5px;font-weight:700}
+.ch .cs{font-size:11px;color:rgba(255,255,255,.72)}
+.cb{padding:16px 18px}
+
+/* CANDIDATE BANNER */
+.cbanner{background:#fff;border:1px solid var(--border);border-left:4px solid var(--navy);border-radius:8px;padding:14px 18px;display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.cav{width:54px;height:54px;border-radius:50%;background:var(--lightblue);border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ci h3{font-size:15.5px;font-weight:700}
+.cmeta{display:flex;gap:18px;flex-wrap:wrap;margin-top:5px}
+.cmi label{font-size:10.5px;color:var(--muted);display:block}
+.cmi span{font-size:12px;font-weight:600}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-blue{background:var(--lightblue);color:var(--navy)}
+.b-orange{background:var(--saffronl);color:var(--saffron)}
+.b-green{background:var(--greenl);color:var(--green)}
+.b-red{background:var(--redl);color:var(--red)}
+
+/* ALERTS */
+.al{padding:11px 15px;border-radius:7px;font-size:12.5px;line-height:1.6;margin-bottom:13px;display:flex;gap:9px}
+.ali{font-size:14px;flex-shrink:0;margin-top:1px}
+.al-info{background:#eef4ff;border:1px solid #b3caf0;color:#1a3a7a}
+.al-warn{background:#fff8ed;border:1px solid #fdd497;color:#7a4a00}
+.al-ok{background:#edfbf1;border:1px solid #a8e6ba;color:#155724}
+.al-err{background:#fef2f2;border:1px solid #fca5a5;color:#911}
+
+/* HINT BOX */
+.hint{background:linear-gradient(135deg,#fffbe6,#fff8d6);border:1px solid #f5d76e;border-left:4px solid var(--gold);border-radius:7px;padding:13px 17px;margin-bottom:16px}
+.hint-t{font-size:12px;font-weight:700;color:#7a5a00;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.hint-b{font-size:12.5px;color:#5a4000;line-height:1.65}
+.hint-b ul{margin-top:5px;padding-left:16px}
+.hint-b li{margin-bottom:3px}
+
+/* STEP BAR */
+.stepbar{display:flex;margin-bottom:20px;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.si{flex:1;padding:9px 5px;text-align:center;font-size:11px;font-weight:600;background:#f0f2f8;color:var(--muted);border-right:1px solid var(--border);transition:all .2s}
+.si:last-child{border-right:none}
+.si.done{background:var(--greenl);color:var(--green)}
+.si.active{background:var(--navy);color:#fff}
+.si .sn{display:block;font-size:15px;margin-bottom:1px}
+
+/* TILES */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--border);border-radius:8px;padding:13px 15px;cursor:pointer;transition:box-shadow .2s,transform .15s}
+.tile:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-2px)}
+.tile .ti{font-size:21px;margin-bottom:7px}
+.tile .tl{font-size:11px;color:var(--muted)}
+.tile .tv{font-size:13.5px;font-weight:700;color:var(--navy);margin-top:2px}
+.tile.thi{border-left:3px solid var(--saffron)}
+
+/* DATE / SLOT */
+.dates-g{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.dc{padding:6px 13px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;background:#fff;font-family:inherit;transition:all .15s}
+.dc:hover{border-color:var(--navy);color:var(--navy)}
+.dc.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.slots-g{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+@media(max-width:460px){.slots-g{grid-template-columns:repeat(2,1fr)}}
+.sc{border:2px solid;border-radius:8px;padding:11px 5px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;font-family:inherit}
+.sc.avail{border-color:var(--green);background:var(--greenl);color:var(--green)}
+.sc.avail:hover,.sc.avail.sel{background:var(--green);color:#fff}
+.sc.full{border-color:#e0b0b0;background:#fff5f5;color:var(--red);cursor:not-allowed}
+.slegend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:9px}
+.slegend span{display:flex;align-items:center;gap:4px}
+.dot{width:9px;height:9px;border-radius:50%}
+.dg{background:var(--green)}.dr{background:var(--red)}
+
+/* FIX/FLOAT */
+.ffg{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:14px 0}
+@media(max-width:480px){.ffg{grid-template-columns:1fr}}
+.ffc{border:2.5px solid var(--border);border-radius:10px;padding:18px;cursor:pointer;transition:all .2s;position:relative}
+.ffc:hover{box-shadow:0 4px 16px rgba(0,0,0,.09)}
+.ffc .ffbg{position:absolute;top:11px;right:11px;display:none}
+.ffc.sfx{border-color:var(--navy);background:#f0f5ff}.ffc.sfx .ffbg{display:inline-block}
+.ffc.sfl{border-color:var(--saffron);background:var(--saffronl)}.ffc.sfl .ffbg{display:inline-block}
+.ffc .ffi{font-size:30px;margin-bottom:9px}
+.ffc h4{font-size:15px;font-weight:700;color:var(--text);margin-bottom:5px}
+.ffc p{font-size:12px;color:var(--muted);line-height:1.6}
+.ffpros{margin-top:9px;font-size:11.5px;padding-left:13px}
+.ffpros li{margin-bottom:2px}
+
+/* SLIP */
+.slip-wrap{max-width:660px;margin:0 auto}
+.slip{background:#fff;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden}
+.slip-top{background:var(--navy);color:#fff;padding:16px 22px;display:flex;gap:14px;align-items:center}
+.slip-em{width:48px;height:48px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid var(--gold)}
+.slip-top-t h3{font-family:'Noto Serif',serif;font-size:15px}
+.slip-top-t p{font-size:11px;color:rgba(255,255,255,.68);margin-top:2px}
+.slip-bd{padding:18px 22px}
+.sst{font-size:12.5px;font-weight:700;color:var(--navy);margin:10px 0 7px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.sr{display:flex;padding:5px 0;border-bottom:1px dotted var(--border);font-size:12.5px}
+.sr:last-child{border-bottom:none}
+.sr label{width:160px;color:var(--muted);flex-shrink:0;font-size:11.5px}
+.sr span{font-weight:600}
+.slip-act{display:flex;justify-content:flex-end;gap:9px;padding:11px 22px;background:var(--gray);border-top:1px solid var(--border)}
+
+/* DECLARATION */
+.decl-box{background:#fff;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden}
+
+/* UTILS */
+.hidden{display:none!important}
+.mt12{margin-top:12px}.mt16{margin-top:16px}.mb16{margin-bottom:16px}
+.flex{display:flex}.gap10{gap:10px}.je{justify-content:flex-end}.jb{justify-content:space-between}
+.ac{align-items:center}.divider{border:none;border-top:1px solid var(--border);margin:14px 0}
+.tc{text-align:center}.tm{color:var(--muted)}.tsm{font-size:12px}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;right:26px;background:var(--green);color:#fff;padding:12px 19px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 6px 22px rgba(0,0,0,.2);display:none;z-index:9999;animation:su .3s ease;max-width:340px}
+@keyframes su{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+@media print{.gov-topbar,.navmenu,.navbar,.tricolor,.hint,footer,.bc,.slip-act,.btn-p,.btn-s{display:none!important}.mc{padding:0!important;max-width:100%!important}.slip,.decl-box{border:1px solid #333}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SCREEN: LOGIN ══════════ -->
+<div id="screen-login" class="screen active">
+  <div class="gov-topbar">
+    <span>भारत सरकार | Government of India</span>
+    <div><a href="#">Accessibility</a><a href="#">Skip to Content</a><a href="#">Screen Reader</a></div>
+  </div>
+  <div class="tricolor"></div>
+  <div style="display:flex;flex:1;align-items:center;justify-content:center;padding:26px 16px">
+    <div class="login-wrap">
+      <div class="login-hd">
+        <div class="big-emblem">🏛️</div>
+        <h2>Government of India<br>Staff Selection Commission</h2>
+        <p>Block No. 12, CGO Complex, Lodhi Road, New Delhi – 110003<br>Website: ssc.gov.in | Helpline: 1800-309-3063</p>
+        <span class="login-tag">SLIDING FRAMEWORK SYSTEM – CGLE 2025</span>
+      </div>
+      <div class="login-bd">
+        <h3>🔐 Candidate Login</h3>
+        <p class="login-sub">Sign in to access your Identity Verification dashboard and slot booking.</p>
+        <div class="err-msg" id="login-error">❌ Please check your details and try again.</div>
+        <div class="fr">
+          <div class="fg">
+            <label>First Name <span class="req">*</span></label>
+            <input type="text" id="inp-fname" placeholder="e.g. Aman"/>
+          </div>
+          <div class="fg">
+            <label>Last Name <span class="req">*</span></label>
+            <input type="text" id="inp-lname" placeholder="e.g. Kumar"/>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Registration / Roll Number <span class="req">*</span></label>
+          <input type="text" id="inp-reg" value="10000000001" placeholder="e.g. 10000000001"/>
+        </div>
+        <div class="fg">
+          <label>Password <span class="req">*</span></label>
+          <input type="password" id="inp-pass" value="Candidate@123" placeholder="Enter password"/>
+        </div>
+        <div class="fg">
+          <label>Examination</label>
+          <select><option>Combined Graduate Level Examination, 2025</option></select>
+        </div>
+        <button class="btn-p full" onclick="doLogin()">Login &nbsp;→</button>
+        <p class="login-note">Demo credentials — Reg: <span>10000000001</span> | Pass: <span>Candidate@123</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="tricolor"></div>
+</div>
+
+<!-- ══════════ SCREEN: DASHBOARD ══════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="gov-topbar"><span>भारत सरकार | Government of India — Staff Selection Commission</span><div><a href="#">Screen Reader</a><a href="#">Sitemap</a><a href="#">Contact</a></div></div>
+  <div class="tricolor"></div>
+  <nav class="navbar">
+    <div class="emblem-circle">🏛️</div>
+    <div class="navbar-title"><h1>Staff Selection Commission</h1><p>Government of India — Candidate Portal</p></div>
+    <div class="navbar-right"><div class="hl">📞 Helpline: 1800-309-3063</div><div>ssc.gov.in</div></div>
+  </nav>
+  <div class="navmenu">
+    <a class="active" onclick="goTo('dashboard')">🏠 Dashboard</a>
+    <a onclick="goTo('slot')">📅 IV Slot Booking</a>
+    <a onclick="goTo('declaration')">📄 Declaration Form</a>
+    <span class="nav-user">👤 Welcome, <strong id="nav-name">Candidate</strong></span>
+    <a onclick="logout()" style="color:#ffb3a0">⬡ Logout</a>
+  </div>
+
+  <div class="mc">
+    <div class="bc">🏠 <span class="hi">Homepage</span> › <span class="hi">Candidate Dashboard</span></div>
+
+    <div class="hint">
+      <div class="hint-t">💡 What is this page?</div>
+      <div class="hint-b">This is your <strong>main control panel</strong>. From here you can:
+        <ul>
+          <li>See your <strong>tentative post allocation</strong> — the job SSC has shortlisted you for</li>
+          <li><strong>Book a slot</strong> to visit your nearest SSC office for Identity Verification (like an appointment to verify your documents in person)</li>
+          <li>Tell SSC whether you want to <strong>keep your current post (FIX)</strong> or be considered for a better one <strong>(FLOAT)</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cbanner">
+      <div class="cav">👤</div>
+      <div class="ci" style="flex:1">
+        <h3 id="dash-name">–</h3>
+        <div class="cmeta">
+          <div class="cmi"><label>Registration No.</label><span>10000000001</span></div>
+          <div class="cmi"><label>Roll Number</label><span>9001000001</span></div>
+          <div class="cmi"><label>Father's Name</label><span>Rajesh Kumar</span></div>
+          <div class="cmi"><label>Examination</label><span>CGLE 2025</span></div>
+        </div>
+      </div>
+      <span class="badge b-green">✓ Qualified</span>
+    </div>
+
+    <div class="al al-warn"><span class="ali">⚠️</span><div><strong>IV Window is OPEN: 10 Apr 2026 – 15 Apr 2026.</strong> You must physically visit your selected SSC Regional Office within this window. Absent candidates will be permanently excluded — no appeals accepted.</div></div>
+
+    <div class="tiles">
+      <div class="tile thi" onclick="goTo('slot')">
+        <div class="ti">📅</div><div class="tl">IV Slot Status</div><div class="tv" id="tile-slot" style="color:var(--saffron)">Not Booked</div>
+      </div>
+      <div class="tile thi" onclick="goTo('slot')">
+        <div class="ti">🏢</div><div class="tl">Selected Region</div><div class="tv" id="tile-region">–</div>
+      </div>
+      <div class="tile">
+        <div class="ti">📋</div><div class="tl">Tentative Post</div><div class="tv">Auditor – ASO</div>
+      </div>
+      <div class="tile">
+        <div class="ti">⚖️</div><div class="tl">FIX / FLOAT</div><div class="tv" id="tile-ff" style="color:var(--muted)">Pending</div>
+      </div>
+      <div class="tile" onclick="goTo('slot')">
+        <div class="ti">📆</div><div class="tl">IV Date</div><div class="tv" id="tile-date">–</div>
+      </div>
+      <div class="tile" onclick="goTo('slot')">
+        <div class="ti">🕐</div><div class="tl">IV Slot / Time</div><div class="tv" id="tile-time">–</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><h4>🔐 Identity Verification / Sliding Venue Details</h4><span class="badge b-orange">IV Window: 10–15 Apr 2026</span></div>
+      <div class="cb">
+        <p class="tsm tm" style="margin-bottom:12px">You must book a time slot to visit an SSC office for your identity check. Your Aadhaar card is required. Once you book a slot, <strong>you cannot change it</strong>.</p>
+        <div class="flex gap10" style="flex-wrap:wrap">
+          <button class="btn-p" onclick="goTo('slot')">📅 Book IV Slot →</button>
+          <button class="btn-s" onclick="goTo('declaration')">📄 View Declaration Form</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px">
+      <div class="card" style="margin-bottom:0"><div class="cb">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px">🎫 Admission Certificate</div>
+        <div class="tsm tm">CGLE Tier-2 Exam</div>
+        <button class="btn-s mt12" onclick="alert('Admission Certificate will be available 7 days before exam.')">Download</button>
+      </div></div>
+      <div class="card" style="margin-bottom:0"><div class="cb">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px">📊 Result Status</div>
+        <span class="badge b-green">✅ Available</span>
+        <div class="tsm tm mt12">Post: <strong>Auditor – ASO</strong><br>Department: CAG</div>
+      </div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>📍 Block No-12, CGO Complex, Lodhi Road, New Delhi – 110003</span>
+      <div><a href="#">Archives</a><a href="#">Disclaimer</a><a href="#">Sitemap</a><a href="#">Help</a><a href="#">Website Policies</a></div>
+      <span>📞 1800-309-3063</span>
+    </div>
+    <div class="footer-btm">© 2026 Staff Selection Commission. All Rights Reserved. | Last Updated: Apr 2026</div>
+  </footer>
+</div>
+
+<!-- ══════════ SCREEN: SLOT BOOKING ══════════ -->
+<div id="screen-slot" class="screen">
+  <div class="gov-topbar"><span>भारत सरकार | Government of India — Staff Selection Commission</span></div>
+  <div class="tricolor"></div>
+  <nav class="navbar">
+    <div class="emblem-circle">🏛️</div>
+    <div class="navbar-title"><h1>Staff Selection Commission</h1><p>Government of India — Candidate Portal</p></div>
+    <div class="navbar-right"><div class="hl">📞 1800-309-3063</div></div>
+  </nav>
+  <div class="navmenu">
+    <a onclick="goTo('dashboard')">🏠 Dashboard</a>
+    <a class="active">📅 IV Slot Booking</a>
+    <a onclick="goTo('declaration')">📄 Declaration Form</a>
+    <span class="nav-user">👤 <strong id="nav-name-slot">Candidate</strong></span>
+    <a onclick="logout()" style="color:#ffb3a0">⬡ Logout</a>
+  </div>
+
+  <div class="mc">
+    <div class="bc">🏠 <span class="hi">Homepage</span> › <span class="hi">IV Slot Booking</span></div>
+    <div class="ph">Identity Verification – Slot Booking</div>
+    <div class="ps">CGLE 2025 | Sliding Framework System</div>
+
+    <div class="stepbar">
+      <div class="si done" id="s1"><span class="sn">✓</span>Region</div>
+      <div class="si active" id="s2"><span class="sn">2</span>Date &amp; Slot</div>
+      <div class="si" id="s3"><span class="sn">3</span>Confirm</div>
+      <div class="si" id="s4"><span class="sn">4</span>FIX/FLOAT</div>
+      <div class="si" id="s5"><span class="sn">5</span>Summary</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="step-region">
+      <div class="hint">
+        <div class="hint-t">📍 Step 1 of 5 — Select Your Verification City</div>
+        <div class="hint-b">Choose the <strong>SSC Regional Office city</strong> where you want to go for your identity check-in. Pick the one closest to your home city.
+          <ul>
+            <li>⚠️ Once you click "Proceed", <strong>you cannot change your city</strong> — so choose carefully.</li>
+            <li>You will physically travel to this city's SSC office on the date you pick in the next step.</li>
+            <li>Carry your <strong>original Aadhaar card</strong> and a printout of the confirmation on the day of visit.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h4>📍 Select Region / State for Identity Verification</h4></div>
+        <div class="cb">
+          <div class="al al-info"><span class="ali">ℹ️</span><div><strong>Important:</strong> Region once selected <u>cannot be changed</u>. Slot date and reporting time will be notified in due course.</div></div>
+          <div class="fg" style="max-width:460px">
+            <label>Select City / State <span class="req">*</span></label>
+            <select id="sel-region">
+              <option value="">— Select Region —</option>
+              <option value="Central Region – Prayagraj, Uttar Pradesh">Central Region – Prayagraj, Uttar Pradesh</option>
+              <option value="Northern Region – Delhi">Northern Region – Delhi</option>
+              <option value="Eastern Region – Kolkata">Eastern Region – Kolkata</option>
+              <option value="Southern Region – Chennai">Southern Region – Chennai</option>
+              <option value="Western Region – Mumbai">Western Region – Mumbai</option>
+              <option value="North Western Region – Chandigarh">North Western Region – Chandigarh</option>
+              <option value="Madhya Pradesh Region – Raipur">Madhya Pradesh Region – Raipur</option>
+              <option value="Karnataka Kerala Region – Bangalore">Karnataka Kerala Region – Bangalore</option>
+            </select>
+          </div>
+          <div class="flex je gap10 mt16">
+            <button class="btn-s" onclick="goTo('dashboard')">← Back</button>
+            <button class="btn-p" onclick="goStepDate()">Proceed / Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-date" class="hidden">
+      <div class="hint">
+        <div class="hint-t">📅 Step 2 of 5 — Pick Your Date and Time Slot</div>
+        <div class="hint-b">Choose a date and time when you can physically visit the SSC office in your selected city. Think of it like booking a doctor's appointment.
+          <ul>
+            <li>🟢 <strong>Green = Available</strong> — you can book this slot right now.</li>
+            <li>🔴 <strong>Red = Fully Booked</strong> — someone else has already taken all spots for this shift.</li>
+            <li>Slots fill on a <strong>first-come, first-served basis</strong> — book early to get your preferred time!</li>
+            <li>Once confirmed, <strong>you cannot reschedule</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h4>📅 Select Date and Time Slot</h4><span class="cs" id="step2-rlabel">Region: –</span></div>
+        <div class="cb">
+          <p style="font-size:12.5px;font-weight:600;margin-bottom:7px">1. Select a Date:</p>
+          <div class="dates-g" id="date-buttons"></div>
+          <div class="divider"></div>
+          <p style="font-size:12.5px;font-weight:600;margin-bottom:6px">2. Select a Time Slot (4 shifts available per day):</p>
+          <div class="slegend"><span><span class="dot dg"></span>Available</span><span><span class="dot dr"></span>Fully Booked</span></div>
+          <div class="slots-g" id="slot-buttons"></div>
+          <div id="slot-note" class="hidden al al-ok"><span class="ali">✅</span><div>Slot selected! Click <strong>"Confirm Slot"</strong> below to proceed.</div></div>
+          <div class="flex jb mt16">
+            <button class="btn-s" onclick="backToRegion()">← Back</button>
+            <button class="btn-p" id="btn-cs" disabled onclick="goStepConfirm()">Confirm Slot →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-confirm" class="hidden">
+      <div class="hint">
+        <div class="hint-t">✅ Step 3 of 5 — Review Your Booking Details</div>
+        <div class="hint-b">Please <strong>carefully check all the details</strong> shown below. This is your booking confirmation with the venue address, date, and time.
+          <ul>
+            <li>📄 <strong>Print or screenshot this page</strong> and bring it to the verification venue.</li>
+            <li>Also bring your <strong>original Aadhaar card</strong> and the mobile number linked to Aadhaar (for OTP verification).</li>
+            <li>Report at the venue <strong>at least 15 minutes early</strong> — latecomers may not be accommodated.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h4>✅ Confirmation with Venue Details</h4></div>
+        <div class="cb">
+          <div class="al al-ok"><span class="ali">✅</span><div>Slot confirmed. Review all details carefully before proceeding.</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div>
+              <p class="sst">👤 Candidate Information</p>
+              <div class="sr"><label>Full Name</label><span id="conf-name">–</span></div>
+              <div class="sr"><label>Roll Number</label><span>9001000001</span></div>
+              <div class="sr"><label>Registration No.</label><span>10000000001</span></div>
+              <div class="sr"><label>Father's Name</label><span>Rajesh Kumar</span></div>
+            </div>
+            <div>
+              <p class="sst">📍 Verification Venue</p>
+              <div class="sr"><label>Region</label><span id="conf-region">–</span></div>
+              <div class="sr"><label>Date</label><span id="conf-date">–</span></div>
+              <div class="sr"><label>Slot / Time</label><span id="conf-slot">–</span></div>
+              <div class="sr"><label>Venue Address</label><span id="conf-venue" style="font-size:11.5px">–</span></div>
+            </div>
+          </div>
+          <div class="al al-warn mt16"><span class="ali">⚠️</span><div>Bring this confirmation printout + your <strong>original Aadhaar Card</strong> on the verification date.</div></div>
+          <div class="flex jb mt16">
+            <button class="btn-s" onclick="backToDate()">← Back</button>
+            <button class="btn-p" onclick="goStepFF()">Proceed to FIX / FLOAT Option →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step-ff" class="hidden">
+      <div class="hint">
+        <div class="hint-t">⚖️ Step 4 of 5 — The Most Important Choice: FIX or FLOAT?</div>
+        <div class="hint-b">Think of this like choosing between a <strong>guaranteed seat</strong> and a <strong>lottery for a better seat</strong>:
+          <ul>
+            <li>🔒 <strong>FIX</strong> = "I'm happy with my current post. Lock it in." — Safe, guaranteed, no surprises.</li>
+            <li>🔄 <strong>FLOAT</strong> = "Put me in the pool for a better post from my preference list." — If a higher post opens up, SSC will reassign you, but you <strong>must join that new post</strong>. If you refuse, you lose <em>both</em> posts!</li>
+            <li>⚠️ This choice is <strong>permanent</strong> — it cannot be undone after you sign.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><h4>⚖️ Exercise FIX / FLOAT Option</h4></div>
+        <div class="cb">
+          <p class="tsm tm mb16">Select one option below. This will be recorded at the SSC office and <strong>cannot be changed</strong>.</p>
+          <div class="ffg">
+            <div class="ffc" id="ff-fix" onclick="selectFF('FIX')">
+              <span class="badge b-blue ffbg" id="ffb-fix" style="display:none">✓ Selected</span>
+              <div class="ffi">📌</div>
+              <h4>FIX — Keep Current Post</h4>
+              <p>I am satisfied with my tentatively allotted post and want it confirmed as my final posting.</p>
+              <ul class="ffpros">
+                <li>✅ Post is locked in — no surprises</li>
+                <li>✅ Zero risk of losing your posting</li>
+                <li>✅ No further waiting or rounds</li>
+                <li>❌ No chance of getting a higher-preference post</li>
+              </ul>
+            </div>
+            <div class="ffc" id="ff-float" onclick="selectFF('FLOAT')">
+              <span class="badge b-orange ffbg" id="ffb-float" style="display:none">✓ Selected</span>
+              <div class="ffi">🔄</div>
+              <h4>FLOAT — Try for Better Post</h4>
+              <p>Consider me for a higher-preference post if one becomes available in the sliding round.</p>
+              <ul class="ffpros">
+                <li>✅ Chance to get a better post from your list</li>
+                <li>✅ If no upgrade, original post is retained</li>
+                <li>⚠️ If upgraded — joining the new post is mandatory</li>
+                <li>⚠️ Refusing upgrade = lose BOTH posts permanently</li>
+              </ul>
+            </div>
+          </div>
+          <div id="ff-warn" class="hidden al al-warn"><span class="ali">⚠️</span><div><strong>FLOAT Warning:</strong> If upgraded during the sliding round, joining the new post is <strong>mandatory</strong>. Failure to join cancels BOTH your original and upgraded post. Choose FLOAT only if fully committed.</div></div>
+          <div id="ff-info" class="hidden al al-info"><span class="ali">ℹ️</span><div><strong>FIX Confirmed:</strong> You've accepted your current post. If you don't join after final allocation, the post moves to the next recruitment cycle. No upgradation possible.</div></div>
+          <div class="flex jb mt16">
+            <button class="btn-s" onclick="backToConfirm()">← Back</button>
+            <button class="btn-p" id="btn-ffnext" disabled onclick="goStepSummary()">Proceed to Final Summary →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div id="step-summary" class="hidden">
+      <div class="hint">
+        <div class="hint-t">🎉 Step 5 of 5 — Your Confirmation Slip is Ready!</div>
+        <div class="hint-b">Your booking is complete. Below is your official Identity Verification confirmation slip.
+          <ul>
+            <li>🖨️ <strong>Print this slip</strong> and bring it to the SSC office on your verification date.</li>
+            <li>Also carry your <strong>original Aadhaar card</strong> and the linked mobile number (for OTP).</li>
+            <li>Your FIX/FLOAT preference has been recorded.</li>
+            <li>Do not be late — arrive at least 15 minutes before your slot time.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slip-wrap">
+        <div class="slip">
+          <div class="slip-top">
+            <div class="slip-em">🏛️</div>
+            <div class="slip-top-t">
+              <h3>Staff Selection Commission</h3>
+              <p>Government of India | Identity Verification Venue Details</p>
+              <p style="font-size:10.5px;color:rgba(255,255,255,.55);margin-top:2px">Please present this document at the verification venue</p>
+            </div>
+          </div>
+          <div class="slip-bd">
+            <p style="font-size:12px;tc;color:var(--muted);text-align:center;margin-bottom:8px;font-weight:600">CGLE 2025 — Sliding Framework System</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+              <div>
+                <p class="sst">👤 Candidate Information</p>
+                <div class="sr"><label>Full Name</label><span id="sum-name">–</span></div>
+                <div class="sr"><label>Father's Name</label><span>Rajesh Kumar</span></div>
+                <div class="sr"><label>Roll Number</label><span>9001000001</span></div>
+                <div class="sr"><label>Registration No.</label><span>10000000001</span></div>
+              </div>
+              <div>
+                <p class="sst">📋 Selection Details</p>
+                <div class="sr"><label>Department</label><span>CAG</span></div>
+                <div class="sr"><label>Selected Post</label><span>Auditor – ASO</span></div>
+                <div class="sr"><label>Selection Option</label><span id="sum-ff" style="font-weight:700">–</span></div>
+              </div>
+            </div>
+            <p class="sst">📍 Verification Venue Details</p>
+            <div class="sr"><label>Region</label><span id="sum-region">–</span></div>
+            <div class="sr"><label>Date</label><span id="sum-date">–</span></div>
+            <div class="sr"><label>Slot / Time</label><span id="sum-slot">–</span></div>
+            <div class="sr"><label>Venue Address</label><span id="sum-venue" style="font-size:11.5px">–</span></div>
+            <div class="al al-warn mt16" style="margin-bottom:0"><span class="ali">⚠️</span><div><strong>Important:</strong> Bring this printout + Aadhaar Card on your verification date. Arrive 15 minutes before your slot time.</div></div>
+          </div>
+          <div class="slip-act">
+            <button class="btn-s" onclick="window.print()">🖨️ Print Slip</button>
+            <button class="btn-p" onclick="finishBooking()">✅ Confirm &amp; Go to Dashboard</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>📍 Block No-12, CGO Complex, Lodhi Road, New Delhi – 110003</span>
+      <div><a href="#">Archives</a><a href="#">Disclaimer</a><a href="#">Sitemap</a><a href="#">Help</a></div>
+      <span>📞 1800-309-3063</span>
+    </div>
+    <div class="footer-btm">© 2026 Staff Selection Commission. All Rights Reserved.</div>
+  </footer>
+</div>
+
+<!-- ══════════ SCREEN: DECLARATION ══════════ -->
+<div id="screen-declaration" class="screen">
+  <div class="gov-topbar"><span>भारत सरकार | Government of India — Staff Selection Commission</span></div>
+  <div class="tricolor"></div>
+  <nav class="navbar">
+    <div class="emblem-circle">🏛️</div>
+    <div class="navbar-title"><h1>Staff Selection Commission</h1><p>Government of India — Candidate Portal</p></div>
+    <div class="navbar-right"><div class="hl">📞 1800-309-3063</div></div>
+  </nav>
+  <div class="navmenu">
+    <a onclick="goTo('dashboard')">🏠 Dashboard</a>
+    <a onclick="goTo('slot')">📅 IV Slot Booking</a>
+    <a class="active">📄 Declaration Form</a>
+    <span class="nav-user">👤 <strong id="nav-name-decl">Candidate</strong></span>
+    <a onclick="logout()" style="color:#ffb3a0">⬡ Logout</a>
+  </div>
+
+  <div class="mc">
+    <div class="bc">🏠 <span class="hi">Homepage</span> › <span class="hi">Declaration Form (Annexure-II)</span></div>
+
+    <div class="hint">
+      <div class="hint-t">📄 What is this Declaration Form?</div>
+      <div class="hint-b">This is the <strong>official document (Annexure-II)</strong> that you sign at the SSC office during your Identity Verification visit. Think of it as your signed promise to SSC.
+        <ul>
+          <li>It officially records your name, your allocated post, and your FIX or FLOAT choice.</li>
+          <li>You sign <strong>two copies</strong> — SSC keeps one, you keep one.</li>
+          <li>You will also <strong>handwrite a short sentence</strong> to confirm you received your copy.</li>
+          <li>This form is <strong>legally binding</strong> — once signed, your FIX/FLOAT choice cannot be reversed.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="max-width:680px;margin:0 auto">
+      <div class="decl-box">
+        <div class="slip-top">
+          <div class="slip-em">🏛️</div>
+          <div class="slip-top-t">
+            <h3>Staff Selection Commission</h3>
+            <p>Block No.12, CGO Complex, Lodhi Road, New Delhi – 110003</p>
+            <p style="font-size:10.5px;color:rgba(255,255,255,.55);margin-top:2px">Combined Graduate Level Examination, 2025</p>
+          </div>
+          <div style="margin-left:auto;background:rgba(255,255,255,.13);padding:5px 11px;border-radius:6px;font-size:11px;text-align:right">
+            <div style="font-weight:700;font-size:12px">SSC Copy</div>
+            <div style="color:rgba(255,255,255,.65)">Annexure-II</div>
+          </div>
+        </div>
+        <div class="slip-bd">
+          <div style="font-size:16px;font-weight:700;text-align:center;letter-spacing:1px;color:var(--navy);padding:10px 0 14px;text-transform:uppercase;border-bottom:1px solid var(--border);margin-bottom:14px">Declaration of Candidate</div>
+          <div style="display:flex;justify-content:space-between;background:var(--gray);border:1px solid var(--border);padding:7px 13px;border-radius:6px;font-size:12px;margin-bottom:14px;flex-wrap:wrap;gap:5px">
+            <span><strong>Reference No:</strong> DV/<span id="decl-refno">9001000001</span>/08042026</span>
+            <span><strong>Date &amp; Time:</strong> 08/04/2026 — <span id="decl-time">–</span></span>
+          </div>
+          <div style="font-size:13px;line-height:1.85;color:var(--text)">
+            <p style="margin-bottom:11px">I, <strong id="decl-name">–</strong>, who has been tentatively allocated the post of <strong>Auditor – Assistant Section Officer</strong> based on my merit position in CGLE – 2025, declare that I have presented myself personally in the Regional Office, SSC at <strong id="decl-region">–</strong> on <strong id="decl-date">–</strong> for Identity Verification for the purpose of exercising the FIX/FLOAT option.</p>
+            <p style="margin-bottom:11px">I have read and understood the Notice titled <em>"Introduction of Sliding Mechanism for Qualifying Candidates"</em> published on 03.03.2026 on the website of the Commission.</p>
+            <p id="decl-opt" style="margin-bottom:11px;background:var(--lightblue);border-left:3px solid var(--navy);padding:9px 13px;border-radius:0 6px 6px 0">I hereby irrevocably opt for the <strong>"FIX"</strong> option and accept the post allocated to me in the first round of tentative allocation as final.</p>
+            <p style="margin-bottom:11px">I hereby waive any claim to consideration for any other post, including those higher in my stated preferences in the Option-cum-Preference Form submitted by me earlier, even if such posts may become available to me in any subsequent round based on my merit and preferences.</p>
+            <p>I am aware and further acknowledge that candidates lower in merit may be allocated such higher preference posts in subsequent rounds if they have opted for the <strong>"FLOAT"</strong> option.</p>
+          </div>
+          <div class="divider"></div>
+          <div class="fg">
+            <label style="color:var(--navy);font-weight:700">Please write the following statement in your own handwriting:</label>
+            <div style="background:#fffbeb;border:1px dashed #f5d76e;padding:11px;border-radius:6px;font-style:italic;font-size:13px;margin:7px 0;color:#7a5000">"Received the copy of the declaration letter"</div>
+            <input type="text" placeholder="Type the above statement here in your own words…" style="font-style:italic"/>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px">
+            <div style="text-align:center">
+              <div style="border-top:1.5px solid var(--text);width:190px;padding-top:7px;font-size:12.5px">
+                <div style="font-weight:700" id="sig-name">–</div>
+                <div class="tm tsm">Roll No: 9001000001</div>
+                <div class="tm tsm">Date: 08/04/2026</div>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:12.5px">
+            <div style="font-weight:700">Sachin Kumar</div>
+            <div class="tm">NWR</div>
+            <div style="font-weight:700;color:var(--navy);margin-top:4px">Verification Officer</div>
+          </div>
+        </div>
+        <div class="slip-act">
+          <button class="btn-s" onclick="goTo('dashboard')">← Dashboard</button>
+          <button class="btn-p" onclick="window.print()">🖨️ Print Declaration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <span>📍 Block No-12, CGO Complex, Lodhi Road, New Delhi – 110003</span>
+      <div><a href="#">Archives</a><a href="#">Disclaimer</a><a href="#">Sitemap</a></div>
+      <span>📞 1800-309-3063</span>
+    </div>
+    <div class="footer-btm">© 2026 Staff Selection Commission. All Rights Reserved.</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const S={fname:'',lname:'',fullName:'',region:'',venue:'',date:'',slot:'',ff:''};
+const VENUES={'Central Region – Prayagraj, Uttar Pradesh':'Kendriya Vidyalaya No. 2, Civil Lines, Prayagraj','Northern Region – Delhi':'Block No. 12, CGO Complex, Lodhi Road, New Delhi','Eastern Region – Kolkata':'1st MSO Building, Nizam Palace, Kolkata','Southern Region – Chennai':'EVK Sampath Building, 2nd Floor, Chennai','Western Region – Mumbai':'South Wing, Pratishtha Bhavan, Mumbai','North Western Region – Chandigarh':'Block No. 3, Kendriya Sadan, Chandigarh','Madhya Pradesh Region – Raipur':'J-5 Anand Nagar, Raipur','Karnataka Kerala Region – Bangalore':'E Wing, Kendriya Sadan, Bangalore'};
+const SLOTS=[{l:'Slot 1',t:'09:00 AM',f:false},{l:'Slot 2',t:'11:00 AM',f:false},{l:'Slot 3',t:'02:00 PM',f:true},{l:'Slot 4',t:'04:00 PM',f:false}];
+const DATES=['10 Apr 2026','11 Apr 2026','12 Apr 2026','13 Apr 2026','14 Apr 2026','15 Apr 2026'];
+
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  window.scrollTo(0,0);
+  if(n==='slot'){showStep('region');setStepBar(1);}
+}
+function logout(){goTo('login');document.getElementById('inp-pass').value='';}
+
+function doLogin(){
+  const fn=document.getElementById('inp-fname').value.trim();
+  const ln=document.getElementById('inp-lname').value.trim();
+  const reg=document.getElementById('inp-reg').value.trim();
+  const pass=document.getElementById('inp-pass').value.trim();
+  const err=document.getElementById('login-error');
+  if(!fn||!ln){err.textContent='❌ Please enter your First Name and Last Name to continue.';err.style.display='block';return;}
+  if(reg==='10000000001'&&pass==='Candidate@123'){
+    err.style.display='none';
+    S.fname=fn;S.lname=ln;S.fullName=fn+' '+ln;
+    ['nav-name','nav-name-slot','nav-name-decl'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=S.fullName;});
+    document.getElementById('dash-name').textContent=S.fullName;
+    document.getElementById('decl-name').textContent=S.fullName;
+    document.getElementById('sig-name').textContent=S.fullName;
+    document.getElementById('decl-time').textContent=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    goTo('dashboard');
+    showToast('✅ Login successful. Welcome, '+S.fullName+'!');
+  }else{err.textContent='❌ Invalid Registration Number or Password. Please try again.';err.style.display='block';}
+}
+document.getElementById('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function showStep(which){
+  ['region','date','confirm','ff','summary'].forEach(id=>{
+    const el=document.getElementById('step-'+id);
+    if(el)el.classList.toggle('hidden',id!==which);
+  });
+}
+
+function goStepDate(){
+  const sel=document.getElementById('sel-region').value;
+  if(!sel){alert('Please select a Region/State to continue.');return;}
+  S.region=sel;S.venue=VENUES[sel]||'SSC Regional Office';
+  document.getElementById('step2-rlabel').textContent='Region: '+sel.split('–')[0].trim();
+  showStep('date');setStepBar(2);buildDates();
+}
+function backToRegion(){showStep('region');setStepBar(1);}
+
+function buildDates(){
+  const c=document.getElementById('date-buttons');c.innerHTML='';
+  DATES.forEach(d=>{
+    const b=document.createElement('button');
+    b.className='dc'+(S.date===d?' sel':'');b.textContent=d;
+    b.onclick=()=>{S.date=d;S.slot='';document.querySelectorAll('.dc').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');buildSlots();document.getElementById('slot-note').classList.add('hidden');document.getElementById('btn-cs').disabled=true;};
+    c.appendChild(b);
+  });
+  if(S.date)buildSlots();
+}
+function buildSlots(){
+  const c=document.getElementById('slot-buttons');c.innerHTML='';
+  SLOTS.forEach(s=>{
+    const b=document.createElement('button');
+    const key=s.l+' – '+s.t;
+    b.className='sc '+(s.f?'full':'avail')+(S.slot===key?' sel':'');
+    b.innerHTML=`<strong>${s.l}</strong><br>${s.t}<br><small style="font-weight:400">${s.f?'🔴 Fully Booked':'🟢 Available'}</small>`;
+    if(!s.f)b.onclick=()=>{S.slot=key;document.querySelectorAll('.sc.avail').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');document.getElementById('slot-note').classList.remove('hidden');document.getElementById('btn-cs').disabled=false;};
+    c.appendChild(b);
+  });
+}
+function goStepConfirm(){
+  if(!S.date){alert('Please select a date.');return;}
+  if(!S.slot){alert('Please select a time slot.');return;}
+  showStep('confirm');setStepBar(3);
+  document.getElementById('conf-name').textContent=S.fullName;
+  document.getElementById('conf-region').textContent=S.region;
+  document.getElementById('conf-date').textContent=S.date;
+  document.getElementById('conf-slot').textContent=S.slot;
+  document.getElementById('conf-venue').textContent=S.venue;
+}
+function backToDate(){showStep('date');setStepBar(2);}
+
+function goStepFF(){showStep('ff');setStepBar(4);}
+function backToConfirm(){showStep('confirm');setStepBar(3);}
+
+function selectFF(choice){
+  S.ff=choice;
+  document.getElementById('ff-fix').className='ffc'+(choice==='FIX'?' sfx':'');
+  document.getElementById('ff-float').className='ffc'+(choice==='FLOAT'?' sfl':'');
+  document.getElementById('ffb-fix').style.display=choice==='FIX'?'inline-block':'none';
+  document.getElementById('ffb-float').style.display=choice==='FLOAT'?'inline-block':'none';
+  document.getElementById('ff-warn').classList.toggle('hidden',choice!=='FLOAT');
+  document.getElementById('ff-info').classList.toggle('hidden',choice!=='FIX');
+  document.getElementById('btn-ffnext').disabled=false;
+}
+function goStepSummary(){
+  showStep('summary');setStepBar(5);
+  document.getElementById('sum-name').textContent=S.fullName;
+  document.getElementById('sum-region').textContent=S.region;
+  document.getElementById('sum-date').textContent=S.date;
+  document.getElementById('sum-slot').textContent=S.slot;
+  document.getElementById('sum-venue').textContent=S.venue;
+  const el=document.getElementById('sum-ff');
+  el.textContent=S.ff;el.style.color=S.ff==='FIX'?'var(--navy)':'var(--saffron)';
+}
+function finishBooking(){
+  document.getElementById('tile-slot').textContent='Booked ✓';document.getElementById('tile-slot').style.color='var(--green)';
+  document.getElementById('tile-region').textContent=S.region.split('–')[0].trim();
+  document.getElementById('tile-date').textContent=S.date;
+  document.getElementById('tile-time').textContent=S.slot;
+  const ff=document.getElementById('tile-ff');
+  ff.textContent=S.ff;ff.style.color=S.ff==='FIX'?'var(--navy)':'var(--saffron)';
+  document.getElementById('decl-region').textContent=S.region.split('–')[0].trim();
+  document.getElementById('decl-date').textContent=S.date;
+  document.getElementById('decl-opt').innerHTML=S.ff==='FIX'
+    ?'I hereby irrevocably opt for the <strong>"FIX"</strong> option and accept the post allocated to me in the first round of tentative allocation as final.'
+    :'I hereby opt for the <strong>"FLOAT"</strong> option and express my willingness to be considered for upgradation to a higher preference post, if vacancies become available based on merit-cum-preference.';
+  goTo('dashboard');
+  showToast('✅ IV Slot confirmed! Your booking is complete.');
+}
+
+function setStepBar(n){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('s'+i);if(!el)continue;
+    el.className='si'+(i<n?' done':i===n?' active':'');
+  }
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  setTimeout(()=>{t.style.display='none';},4000);
+}
+</script>
+</body>
+</html>
